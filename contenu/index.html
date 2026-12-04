@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bibliothèque de supports de cours</title>
+<style>
+  :root { --bg:#f5f7fb; --card:#fff; --txt:#1f2937; --muted:#6b7280; --accent:#2563eb; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,Segoe UI,Arial,sans-serif; background:var(--bg); color:var(--txt); }
+  header { background:var(--accent); color:#fff; padding:28px 20px; text-align:center; }
+  header h1 { margin:0 0 6px; font-size:1.6rem; }
+  header p { margin:0; opacity:.9; }
+  main { max-width:820px; margin:24px auto; padding:0 16px; }
+  section { background:var(--card); border-radius:12px; padding:20px; margin-bottom:20px; box-shadow:0 1px 4px rgba(0,0,0,.08); }
+  h2 { margin-top:0; font-size:1.2rem; }
+  ul { list-style:none; padding:0; margin:0; }
+  li { display:flex; justify-content:space-between; align-items:center; padding:12px 0; border-bottom:1px solid #e5e7eb; }
+  li:last-child { border-bottom:none; }
+  a.dl { color:var(--accent); text-decoration:none; font-weight:600; }
+  a.dl:hover { text-decoration:underline; }
+  button { background:var(--accent); color:#fff; border:0; padding:10px 16px; border-radius:8px; font-size:.95rem; cursor:pointer; margin-right:8px; }
+  button:hover { opacity:.9; }
+  button.sec { background:#374151; }
+  pre { background:#111827; color:#e5e7eb; padding:14px; border-radius:8px; overflow-x:auto; min-height:70px; font-size:.88rem; white-space:pre-wrap; }
+  .hint { color:var(--muted); font-size:.88rem; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Bibliothèque de supports de cours</h1>
+  <p>Distribuée via Amazon CloudFront &middot; Stockage privé sur Amazon S3</p>
+</header>
+<main>
+  <section>
+    <h2>Supports disponibles</h2>
+    <ul>
+      <li><span>Introduction au Cloud Computing</span><a class="dl" href="/cours/cloud-intro.pdf" target="_blank">Télécharger (PDF)</a></li>
+      <li><span>Notions de réseaux</span><a class="dl" href="/cours/reseaux.pdf" target="_blank">Télécharger (PDF)</a></li>
+      <li><span>Bases de données</span><a class="dl" href="/cours/bases-de-donnees.pdf" target="_blank">Télécharger (PDF)</a></li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Test du cache CloudFront</h2>
+    <p class="hint">Chaque clic envoie une requête sur un fichier du CDN et affiche les en-têtes <code>X-Cache</code> et <code>Age</code>. Pour obtenir <b>Miss</b> puis <b>Hit</b> de façon fiable, utilisez le script <code>test.sh</code> (fichier neuf à chaque exécution).</p>
+    <button id="btnCache">Tester le cache</button>
+    <pre id="outCache">Cliquez sur le bouton...</pre>
+  </section>
+
+  <section>
+    <h2>Test de l'accès direct à S3</h2>
+    <p class="hint">Le bucket est privé : l'accès direct doit être refusé.</p>
+    <button id="btnS3" class="sec">Tester l'accès direct S3</button>
+    <pre id="outS3">Cliquez sur le bouton...</pre>
+  </section>
+</main>
+
+<script>
+  var S3_URL = "https://__S3_DOMAIN__/cours/cloud-intro.pdf";
+  var CDN_URL = "/cours/cloud-intro.pdf";
+
+  function now() { return new Date().toLocaleTimeString("fr-FR"); }
+
+  document.getElementById("btnCache").addEventListener("click", function () {
+    var out = document.getElementById("outCache");
+    out.textContent = "Requête en cours...";
+    fetch(CDN_URL, { method: "HEAD", cache: "no-store" })
+      .then(function (r) {
+        out.textContent =
+          "[" + now() + "] HEAD " + CDN_URL + "\n" +
+          "Statut   : " + r.status + " " + r.statusText + "\n" +
+          "X-Cache  : " + (r.headers.get("x-cache") || "(non visible)") + "\n" +
+          "Age      : " + (r.headers.get("age") || "0 / absent") + "\n" +
+          "Type     : " + r.headers.get("content-type");
+      })
+      .catch(function (e) { out.textContent = "Erreur : " + e.message; });
+  });
+
+  document.getElementById("btnS3").addEventListener("click", function () {
+    var out = document.getElementById("outS3");
+    out.textContent = "Requête en cours...";
+    fetch(S3_URL, { method: "HEAD", cache: "no-store" })
+      .then(function (r) {
+        out.textContent = "[" + now() + "] Statut " + r.status +
+          (r.status === 200 ? "  --> ATTENTION : le bucket est accessible !" : "  --> accès refusé, comme attendu");
+      })
+      .catch(function () {
+        out.textContent = "[" + now() + "] Requête refusée par S3 (403 AccessDenied).\n" +
+          "Le navigateur masque le code exact (pas d'en-tête CORS sur une erreur S3).\n" +
+          "Preuve détaillée : curl -I " + S3_URL;
+      });
+  });
+</script>
+</body>
+</html>

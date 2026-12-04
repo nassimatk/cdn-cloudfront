@@ -1,0 +1,6 @@
+.state
+.build/
+*.pem
+.env
+.aws/
+credentials
