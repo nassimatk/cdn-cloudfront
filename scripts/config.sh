@@ -3,7 +3,7 @@
 export MSYS_NO_PATHCONV=1          # évite la conversion de chemins par Git Bash (Windows)
 export AWS_PAGER=""                # pas de pager interactif
 
-REGION="eu-north-1"                 # Irlande
+REGION="eu-north-1"                 # Stockholm (Suède)
 export AWS_DEFAULT_REGION="$REGION"
 
 ACCOUNT_ID="$(aws sts get-caller-identity --query Account --output text | tr -d '\r')"
