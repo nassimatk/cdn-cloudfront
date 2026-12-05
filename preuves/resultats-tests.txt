@@ -1,0 +1,72 @@
+Date : Sat Dec  5 17:45:57 MDT 2026
+CloudFront : https://d3j1hiakcjcwsv.cloudfront.net
+Bucket S3  : cours-library-fsiz-866851303477
+
+=== TEST 1 : téléchargement via CloudFront ===
+$ curl -I https://d3j1hiakcjcwsv.cloudfront.net/cours/cloud-intro.pdf
+HTTP/1.1 200 OK
+Content-Type: application/pdf
+Content-Length: 2364
+Connection: keep-alive
+Server: AmazonS3
+Date: Sat, 05 Dec 2026 16:45:57 GMT
+Last-Modified: Sat, 05 Dec 2026 16:26:45 GMT
+ETag: "de7a591bbae176d88ca503f766107f91"
+x-amz-server-side-encryption: AES256
+Accept-Ranges: bytes
+X-Cache: Miss from cloudfront
+Via: 1.1 11dbcac5e035be02cf80e51d1841e116.cloudfront.net (CloudFront)
+X-Amz-Cf-Pop: MAD56-P1
+X-Amz-Cf-Id: R0_xRMAqp9imvVWYlcrMRmBaLvCplanhsiLek1zwlgSy7iaxuSEgUg==
+   --> RÉUSSI : HTTP 200 via CloudFront
+   --> RÉUSSI : Content-Type = application/pdf
+
+=== TEST 2 : accès direct au bucket S3 ===
+$ curl -I https://cours-library-fsiz-866851303477.s3.eu-north-1.amazonaws.com/cours/cloud-intro.pdf
+HTTP/1.1 403 Forbidden
+Server: AmazonS3
+x-amz-request-id: 74XMEEPY3JYQMW4M
+x-amz-id-2: Ng15vMuFrM/tsr2kqUvyt3UQi8gVZPpFLgcgdnoBbWLVdmi4kx1Z1tkQjzG8hb8wE1RCMx9YG9k=
+Content-Type: application/xml
+Transfer-Encoding: chunked
+Date: Sat, 05 Dec 2026 16:46:00 GMT
+   --> RÉUSSI : HTTP 403 : accès direct refusé
+
+=== TEST 3 : mise en cache (Miss puis Hit) ===
+$ curl -I https://d3j1hiakcjcwsv.cloudfront.net/cours/test-cache-1796489165.pdf   (requête 1)
+HTTP/1.1 200 OK
+Content-Type: application/pdf
+Content-Length: 2364
+Connection: keep-alive
+Server: AmazonS3
+Date: Sat, 05 Dec 2026 16:46:09 GMT
+Last-Modified: Sat, 05 Dec 2026 16:46:07 GMT
+ETag: "de7a591bbae176d88ca503f766107f91"
+x-amz-server-side-encryption: AES256
+Accept-Ranges: bytes
+X-Cache: Miss from cloudfront
+Via: 1.1 62db9fb3b90983f59ae41bc4d453e556.cloudfront.net (CloudFront)
+X-Amz-Cf-Pop: MAD56-P1
+X-Amz-Cf-Id: miOLPxf0lkk_ZvCC2fM75pRAtHwWYszPSN5Q1KA6rNFWWsjKoeNy0g==
+$ curl -I https://d3j1hiakcjcwsv.cloudfront.net/cours/test-cache-1796489165.pdf   (requête 2)
+HTTP/1.1 200 OK
+Content-Type: application/pdf
+Content-Length: 2364
+Connection: keep-alive
+Server: AmazonS3
+Date: Sat, 05 Dec 2026 16:46:09 GMT
+Last-Modified: Sat, 05 Dec 2026 16:46:07 GMT
+ETag: "de7a591bbae176d88ca503f766107f91"
+x-amz-server-side-encryption: AES256
+Accept-Ranges: bytes
+X-Cache: Hit from cloudfront
+Via: 1.1 11dbcac5e035be02cf80e51d1841e116.cloudfront.net (CloudFront)
+X-Amz-Cf-Pop: MAD56-P1
+X-Amz-Cf-Id: giemnF157DDEIIwnMwWoq5n44JALZ-S9zTMVNRVi1CBKu3Np7Ei26A==
+Age: 4
+   --> RÉUSSI : Requête 1 : Miss
+   --> RÉUSSI : Requête 2 : Hit (cache)
+   Age: 4
+
+=== BILAN : 5 réussis, 0 échecs ===
+Résultats enregistrés dans preuves/resultats-tests.txt

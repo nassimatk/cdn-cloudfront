@@ -26,7 +26,7 @@ aws s3api put-public-access-block --bucket "$BUCKET" \
 echo "[2/7] Upload des PDF et de index.html..."
 aws s3 cp contenu/cours "s3://${BUCKET}/cours/" --recursive --content-type application/pdf >/dev/null
 sed "s|__S3_DOMAIN__|${S3_DOMAIN}|g" contenu/index.html > "$BUILD_DIR/index.html"
-aws s3 cp "$BUILD_DIR/index.html" "s3://${BUCKET}/index.html" --content-type "text/html; charset=utf-8" >/dev/null
+aws s3 cp ".build/index.html" "s3://${BUCKET}/index.html" --content-type "text/html; charset=utf-8" >/dev/null
 
 # ---------- Étape 3 : OAC ----------
 echo "[3/7] Création de l'Origin Access Control (OAC)..."
